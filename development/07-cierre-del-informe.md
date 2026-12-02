@@ -2,16 +2,14 @@
 
 ## Conclusiones
 
-<!-- Responder con evidencia:
-1. ¿El modelo logró diferenciar solicitantes con mayor y menor riesgo?
-2. ¿Cómo se comportó en periodos posteriores según WEEK_NUM?
-3. ¿Qué fuentes o variables aportaron mayor valor?
-4. ¿Se alcanzaron los criterios de éxito definidos?
---> 
+- **LightGBM ordenó mejor el riesgo en las semanas 74 a 91.** Obtuvo un Gini Stability de 0,484 frente a 0,438 de la regresión logística y 0,000 de la referencia constante. Superó a la regresión en las 18 semanas evaluadas. El periodo ya se había explorado durante el segundo avance. [Evaluación temporal](05-evaluacion.md#estabilidad-temporal)
+- **La reducción de falsos positivos se observó en la población total.** Con un recall de 80,7 % frente a 81,0 %, LightGBM habría marcado a 7 656 buenos pagadores menos y detectado 13 incumplimientos menos que la regresión. En el segmento sin historial observado, LightGBM marcó a más buenos pagadores con el mismo recall que la regresión. [Comparación operativa](05-evaluacion.md#falsos-positivos-a-recall-comparable-om3-y-on2)
+- **Los principales factores se mantuvieron entre periodos.** El tipo de ingreso, la edad, el plazo medio y la educación en solicitudes previas, y la cobertura del registro fiscal C encabezan las contribuciones globales medidas con SHAP. La explicación por caso sigue pendiente. [Interpretación](05-evaluacion.md#interpretación-om2)
+- **La calibración sigue siendo la principal limitación.** Incluso tras la calibración isotónica, la tasa media predicha fue 1,62 veces la observada en el periodo fuera de tiempo. La alerta de calibración, definida después de la corrida, ubicó un cambio a partir de la semana 66. [Cumplimiento de objetivos](05-evaluacion.md#cumplimiento-de-objetivos)
 
 ## Recomendaciones
 
-<!-- Recomendar, según resultados medidos: modelo a utilizar como prototipo, esquema de monitoreo, necesidad de recalibración/reentrenamiento y mejoras prioritarias. -->
+Usar LightGBM para demostrar la priorización de solicitudes por riesgo. Antes de interpretar sus salidas como probabilidades de incumplimiento, evaluar una recalibración con etiquetas de un periodo posterior y verificar su desempeño en una ventana independiente. [Prototipo y monitoreo](06-implementacion.md)
 
 ## Lecciones aprendidas
 

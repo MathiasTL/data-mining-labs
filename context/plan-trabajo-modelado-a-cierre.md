@@ -21,7 +21,7 @@ Los responsables siguen las funciones registradas en [Entendimiento empresarial]
 | **H2. Características corregidas** | 21/11 | Andre, con Mathias y Gabriel | Hecho 14/11 (v2, 29/29 controles) | Decisiones G2 implementadas; catálogo, configuración, matrices y manifiestos de la misma versión; pruebas de reglas modificadas y controles de integridad ejecutados; incidencias críticas resueltas y demás limitaciones documentadas. |
 | **H3. Modelos comparables** | 27/11 | Andre | Hecho 14/11 (`results/modeling/v2-run1`) | Probabilidad constante, regresión logística y al menos un candidato no lineal comparados con la misma partición; parámetros, semilla, versión de datos, tiempo y métricas por periodo registrados en [capítulo 04](../development/04-modelado.md). |
 | **H4. Evaluación y decisión** | 30/11 | Giancarlo, con Andre | Borrador 14/11 para revisión de Giancarlo | Comparación OOT y temporal, calibración, falsos positivos a igual detección, interpretación y alertas contrastadas con desempeño; modelo elegido o límite de selección explicado en [capítulo 05](../development/05-evaluacion.md). |
-| **H5. Prototipo y cierre** | 05/12 | Andre (prototipo), Nick (informe), Giancarlo (revisión) | Pendiente | Inferencia reproducible y demostración ejecutable; [capítulo 06](../development/06-implementacion.md), conclusiones e informe con resultados, límites, referencias y comandos verificables. |
+| **H5. Prototipo y cierre** | 05/12 | Andre (prototipo), Nick (informe), Giancarlo (revisión) | Prototipo y CSV verificados el 01/12. Pendientes la reproducción por otro integrante y el cierre del informe. | Inferencia reproducible y demostración ejecutable; [capítulo 06](../development/06-implementacion.md), conclusiones e informe con resultados, límites, referencias y comandos verificables. |
 
 ## Tareas por hito
 
@@ -66,9 +66,9 @@ Los responsables siguen las funciones registradas en [Entendimiento empresarial]
 
 ### H5. Demostrar y cerrar
 
-- [ ] Reentrenar o cargar de forma reproducible el modelo seleccionado y aplicar exactamente su preprocesamiento a nuevos casos.
-- [ ] Entregar un prototipo mínimo ejecutable; un script de inferencia es suficiente si valida entrada y produce probabilidades en el formato esperado. Documentar instalación, ejecución y limitaciones.
-- [ ] Producir predicciones de prueba y validar claves, nulos y rango de probabilidades. El test local de diez casos comprueba compatibilidad, no desempeño poblacional.
+- [x] Regenerar el modelo seleccionado y aplicar su preprocesamiento a los casos de prueba.
+- [x] Entregar un script ejecutable que valida la entrada y genera puntajes. Documentar instalación, ejecución y limitaciones en el [capítulo 06](../development/06-implementacion.md).
+- [x] Generar el [CSV de diez casos](../results/modeling/inference-v2/submission.csv) y validar orden, unicidad, nulos y rango de puntajes. La muestra verifica compatibilidad técnica.
 - [ ] Completar informe y resumen ejecutivo con resultados verificados, método, referencias, límites y criterios de éxito cumplidos o incumplidos. Hacer una reproducción de principio a fin por otra persona del equipo.
 
 **Salida:** entregables de las seis fases de CRISP-DM trazables a código, datos y resultados; prototipo académico verificable. Referencia: [guía de implementación](06-implementacion.md#criterio-de-cierre-de-implementación).

@@ -110,7 +110,7 @@ def exclude_columns(df: pl.DataFrame, spec: PreprocessingSpec, patterns) -> tupl
     return df.drop(list(dropped)), new, dropped
 
 
-def _to_float32(frame: pl.DataFrame, columns, view: str) -> tuple[np.ndarray, list[str], list[int]]:
+def _to_float32(frame: pl.DataFrame, columns) -> tuple[np.ndarray, list[str], list[int]]:
     names = list(columns)
     exprs, cat_idx = [], []
     for i, c in enumerate(names):
@@ -122,6 +122,16 @@ def _to_float32(frame: pl.DataFrame, columns, view: str) -> tuple[np.ndarray, li
             exprs.append(pl.col(c).cast(pl.Float32))
     X = frame.select(exprs).to_numpy(order="c")
     return X.astype(np.float32, copy=False), names, cat_idx
+
+
+def transform_matrix(views: FittedMatrixViews, frame: pl.DataFrame, view: str, split: str):
+    """Aplica una vista ya ajustada y conserva el orden y la codificación de sus predictores."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        transformed = getattr(views, view)(frame, split)
+    names = views.predictor_columns(view)
+    assert not set(names) & set(CONTROLS)
+    return _to_float32(transformed, names)
 
 
 @dataclass
@@ -139,12 +149,7 @@ class FoldContext:
         if block not in self.raw:
             raise ValueError(f"block {block!r} was not loaded for this fold")
         split = "oot" if block == "oot" else "train"
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            out = getattr(self.views, view)(self.raw[block], split)
-        names = [c for c in self.views.predictor_columns(view)]
-        assert not set(names) & set(CONTROLS)
-        return _to_float32(out, names, view)
+        return transform_matrix(self.views, self.raw[block], view, split)
 
     def y(self, block: str) -> np.ndarray:
         return {"fit": self.y_fit, "val": self.y_val}.get(block) if block != "oot" else self.raw["oot"]["target"].to_numpy()
