@@ -6,12 +6,12 @@ El prototipo académico genera un CSV con el puntaje de riesgo de LightGBM para 
 
 ### Artefactos entregados
 
-| Artefacto | Ubicación/comando | Descripción | Estado |
-|---|---|---|---|
-| Pipeline de preparación | [Configuración v2](../configs/preparation-v2.json) | Genera las matrices E5 desde los Parquet originales | Verificado |
-| Modelo final | [Selección de la corrida v2](../results/modeling/v2-run1/selection.json) | LightGBM regenerable con 63 hojas, 300 árboles, tasa de aprendizaje 0,05 y semilla 42 | Verificado |
-| Predicciones de prueba | [submission.csv](../results/modeling/inference-v2/submission.csv) | Diez filas con `case_id` y `score` en el orden de la plantilla | Verificado |
-| Prototipo demostrativo | [Módulo de inferencia](../src/dm_credit/modeling/inference.py) | Ajusta el modelo, transforma la matriz de prueba y valida el CSV | Ejecutado |
+| Artefacto               | Ubicación/comando                                                        | Descripción                                                                           | Estado     |
+| ----------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------- |
+| Pipeline de preparación | [Configuración v2](../configs/preparation-v2.json)                       | Genera las matrices E5 desde los Parquet originales                                   | Verificado |
+| Modelo final            | [Selección de la corrida v2](../results/modeling/v2-run1/selection.json) | LightGBM regenerable con 63 hojas, 300 árboles, tasa de aprendizaje 0,05 y semilla 42 | Verificado |
+| Predicciones de prueba  | [submission.csv](../results/modeling/inference-v2/submission.csv)        | Diez filas con `case_id` y `score` en el orden de la plantilla                        | Verificado |
+| Prototipo demostrativo  | [Módulo de inferencia](../src/dm_credit/modeling/inference.py)           | Ajusta el modelo, transforma la matriz de prueba y valida el CSV                      | Ejecutado  |
 
 ### Generación de predicciones
 
@@ -28,16 +28,28 @@ POLARS_MAX_THREADS=1 uv run --locked -m dm_credit.modeling.inference \
 
 Por defecto, el comando lee `data/artifacts/preparation/E5-v2/` y `data/sample_submission.csv`. Para usar una preparación guardada en otra ubicación, pasar `--matrix-dir` con el directorio que contiene `feature_matrix__train.parquet`, su manifiesto y `feature_matrix__test.parquet`. Los parámetros y las exclusiones vienen de la corrida `results/modeling/v2-run1`.
 
+### Demostración interactiva
+
+La pantalla local carga el bundle ya entrenado y una matriz E5 de prueba sin etiquetas. Al seleccionar una solicitud y pulsar **Evaluar solicitud**, calcula el score crudo y las ocho contribuciones SHAP más grandes en magnitud. No reentrena ni abre el OOT. El gráfico usa log-odds, no puntos porcentuales.
+
+```sh
+POLARS_MAX_THREADS=1 uv run --locked -m dm_credit.modeling.demo \
+  --artifact .venv/lightgbm-v2-bundle \
+  --test-matrix data/artifacts/preparation/E5-v2/feature_matrix__test.parquet
+```
+
+Abrir `http://127.0.0.1:8000`. Si la matriz está en otra ubicación, indicar su ruta con `--test-matrix`; si falta el bundle local, seguir la [reproducción del artefacto](../results/modeling/explanations-v2/README.md). La pantalla solo escucha en la interfaz local. No acepta solicitudes nuevas ni emite decisiones crediticias.
+
 ## 6.2 Monitoreo y mantenimiento del plan
 
 En un escenario real se propone monitorear:
 
-| Indicador | Frecuencia propuesta | Señal de alerta | Acción sugerida |
-|---|---|---|---|
-| Gini/AUC por periodo | Semanal, con etiquetas disponibles | Descenso sostenido frente a la referencia temporal | Revisar por semana y segmento antes de evaluar un reajuste |
-| Distribución de variables y puntajes | Semanal | Cambio persistente de PSI frente a P3 | Comparar la cobertura de las fuentes y revisar el Gini cuando maduren las etiquetas |
-| Porcentaje de faltantes | Semanal | Aumento persistente frente a P3 | Revisar la fuente y el pipeline de preparación |
-| Calibración y tasa de eventos | Semanal, con etiquetas disponibles | Razón predicha/observada por debajo de 0,8 o por encima de 1,25 durante dos semanas seguidas | Investigar el cambio de tasa base y evaluar una recalibración |
+| Indicador                            | Frecuencia propuesta               | Señal de alerta                                                                              | Acción sugerida                                                                     |
+| ------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Gini/AUC por periodo                 | Semanal, con etiquetas disponibles | Descenso sostenido frente a la referencia temporal                                           | Revisar por semana y segmento antes de evaluar un reajuste                          |
+| Distribución de variables y puntajes | Semanal                            | Cambio persistente de PSI frente a P3                                                        | Comparar la cobertura de las fuentes y revisar el Gini cuando maduren las etiquetas |
+| Porcentaje de faltantes              | Semanal                            | Aumento persistente frente a P3                                                              | Revisar la fuente y el pipeline de preparación                                      |
+| Calibración y tasa de eventos        | Semanal, con etiquetas disponibles | Razón predicha/observada por debajo de 0,8 o por encima de 1,25 durante dos semanas seguidas | Investigar el cambio de tasa base y evaluar una recalibración                       |
 
 ## 6.3 Elaborar el informe final
 
