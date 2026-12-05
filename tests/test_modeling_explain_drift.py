@@ -3,14 +3,13 @@
 import numpy as np
 import polars as pl
 import pytest
+from modeling_fixtures import synthetic_matrix, synthetic_spec
 
 from dm_credit.modeling import drift as dr
 from dm_credit.modeling import explain as ex
 from dm_credit.modeling import folds as fd
 from dm_credit.modeling import models as md
 from dm_credit.modeling import pipeline as pp
-
-from modeling_fixtures import synthetic_matrix, synthetic_spec
 
 pytestmark = pytest.mark.filterwarnings("ignore")
 
@@ -36,7 +35,113 @@ def test_shap_importance_reproducible_with_fixed_seed(fitted):
     assert a.equals(b)
     assert set(a.columns) == {"feature", "mean_abs_shap", "rank"}
     assert a["rank"].to_list() == list(range(1, a.height + 1))
-    assert a["feature"][0] == "x1"  # la señal real es x1
+    assert a["feature"][0] == "x1"
+
+
+def test_local_shap_reproducible_and_row_order_independent(fitted):
+    ctx, model = fitted["lightgbm"]
+    X, _, _ = ctx.matrix("tree", "val")
+    ids = np.arange(len(X))[::-1]
+    a = ex.local_shap(model, X, ids)
+    assert a.equals(ex.local_shap(model, X, ids))
+    perm = np.random.default_rng(12).permutation(len(X))
+    assert a.equals(ex.local_shap(model, X[perm], ids[perm]))
+    raw = model.obj.predict(X, raw_score=True)
+    order = np.lexsort((ids, raw))
+    selected = order[np.rint(np.linspace(0, len(X) - 1, 5)).astype(int)]
+    assert a["case_id"].unique(maintain_order=True).to_list() == ids[selected].tolist()
+    assert (
+        a["selection_quantile"].unique(maintain_order=True).to_list()
+        == np.linspace(0, 1, 5).tolist()
+    )
+
+
+def test_local_shap_identity_and_additivity(fitted):
+    ctx, model = fitted["lightgbm"]
+    X, names, _ = ctx.matrix("tree", "val")
+    t = ex.local_shap(model, X, np.arange(len(X)))
+    assert set(t.columns) == {
+        "case_id",
+        "selection_quantile",
+        "feature",
+        "feature_value",
+        "shap_value",
+        "base_value",
+        "raw_margin",
+        "raw_probability",
+        "output_space",
+    }
+    assert t.height == 5 * len(names)
+    assert t["output_space"].unique().to_list() == ["raw_log_odds"]
+    for case in t.partition_by("case_id", maintain_order=True):
+        i = case["case_id"][0]
+        assert case["feature"].to_list() == names
+        np.testing.assert_allclose(
+            case["feature_value"].to_numpy(), X[i], equal_nan=True
+        )
+        raw = model.obj.predict(X[i : i + 1], raw_score=True)[0]
+        assert case["base_value"][0] + case["shap_value"].sum() == pytest.approx(raw)
+        assert case["raw_margin"].to_list() == pytest.approx([raw] * len(names))
+        assert case["raw_probability"][0] == pytest.approx(
+            model.predict(X[i : i + 1])[0]
+        )
+        assert 1 / (1 + np.exp(-raw)) == pytest.approx(case["raw_probability"][0])
+
+
+@pytest.mark.parametrize("n_cases", [1, 3, 20])
+def test_local_shap_case_bounds_and_ties(fitted, n_cases):
+    ctx, model = fitted["lightgbm"]
+    X, names, _ = ctx.matrix("tree", "val")
+    X = np.repeat(X[:1], 7, axis=0)
+    ids = np.arange(7)[::-1]
+    t = ex.local_shap(model, X, ids, n_cases=n_cases)
+    k = min(n_cases, len(X))
+    assert t.height == k * len(names)
+    assert t["case_id"].n_unique() == k
+    assert (
+        t["case_id"].unique(maintain_order=True).to_list()
+        == np.rint(np.linspace(0, 6, k)).astype(int).tolist()
+    )
+
+
+@pytest.mark.parametrize("n_cases", [0, -1, 1.5, True])
+def test_local_shap_invalid_n_cases(fitted, n_cases):
+    ctx, model = fitted["lightgbm"]
+    X, _, _ = ctx.matrix("tree", "val")
+    with pytest.raises(ValueError, match="n_cases"):
+        ex.local_shap(model, X, np.arange(len(X)), n_cases=n_cases)
+
+
+def test_local_shap_invalid_inputs(fitted):
+    ctx, model = fitted["lightgbm"]
+    X, _, _ = ctx.matrix("tree", "val")
+    for values, ids in [
+        (X[:0], []),
+        (X[0], [0]),
+        (X[:, :-1], np.arange(len(X))),
+        (X, np.arange(len(X) - 1)),
+        (X, np.zeros(len(X))),
+        (X[:2], [0, None]),
+        (X[:2], [0.0, float("nan")]),
+    ]:
+        with pytest.raises(ValueError):
+            ex.local_shap(model, values, ids)
+
+
+def test_local_shap_rejects_failed_identities(fitted, monkeypatch):
+    ctx, model = fitted["lightgbm"]
+    X, _, _ = ctx.matrix("tree", "val")
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            ex.shap.TreeExplainer,
+            "shap_values",
+            lambda self, values: np.zeros_like(values),
+        )
+        with pytest.raises(ValueError, match="aditividad"):
+            ex.local_shap(model, X, np.arange(len(X)))
+    monkeypatch.setattr(model, "predict", lambda values: np.full(len(values), 0.99))
+    with pytest.raises(ValueError, match="predict"):
+        ex.local_shap(model, X, np.arange(len(X)))
 
 
 def test_rank_change_table():
@@ -72,7 +177,7 @@ def test_psi_continuous_detects_shift_and_handles_nulls():
     assert dr.psi(ref, rng.normal(size=5000)) < 0.05
     assert dr.psi(ref, rng.normal(loc=1.5, size=5000)) > 0.25
     withnull = np.where(rng.random(5000) < 0.2, np.nan, rng.normal(size=5000))
-    assert dr.psi(ref, withnull) > 0.05  # el nulo es un bin propio
+    assert dr.psi(ref, withnull) > 0.05
 
 
 def test_weekly_psi_table():

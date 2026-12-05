@@ -6,11 +6,11 @@
 
 ### Comparación global
 
-| Modelo | Gini Stability | ROC-AUC | PR-AUC | Brier | Brier de la tasa base | Log loss |
-|---|---:|---:|---:|---:|---:|---:|
-| Constante | 0,000 | 0,500 | 0,022 | 0,02152 | 0,02152 | 0,1092 |
-| Regresión logística | 0,438 | 0,731 | 0,062 | 0,02136 | 0,02152 | 0,1013 |
-| **LightGBM** | **0,484** | **0,752** | **0,075** | 0,02113 | 0,02152 | 0,0993 |
+| Modelo              | Gini Stability |   ROC-AUC |    PR-AUC |   Brier | Brier de la tasa base | Log loss |
+| ------------------- | -------------: | --------: | --------: | ------: | --------------------: | -------: |
+| Constante           |          0,000 |     0,500 |     0,022 | 0,02152 |               0,02152 |   0,1092 |
+| Regresión logística |          0,438 |     0,731 |     0,062 | 0,02136 |               0,02152 |   0,1013 |
+| **LightGBM**        |      **0,484** | **0,752** | **0,075** | 0,02113 |               0,02152 |   0,0993 |
 
 OOT: 194 658 casos, 4 260 incumplimientos (2,19 %). El Brier y el log loss corresponden a la probabilidad calibrada.
 
@@ -18,47 +18,47 @@ LightGBM supera a la regresión logística en Gini Stability (+0,046) y **gana e
 
 ### Estabilidad temporal
 
-| Semana | Casos | Tasa de incumplimiento | Gini, regresión logística | Gini, LightGBM |
-|---:|---:|---:|---:|---:|
-| 74 | 11 280 | 2,7 % | 0,470 | 0,509 |
-| 75 | 13 656 | 2,1 % | 0,436 | 0,502 |
-| 76 | 10 261 | 2,5 % | 0,492 | 0,534 |
-| 77 | 7 754 | 2,5 % | 0,412 | **0,437** |
-| 78 | 8 755 | 2,2 % | 0,490 | 0,532 |
-| 79 | 5 158 | 2,2 % | 0,509 | 0,535 |
-| 80 | 6 246 | 1,9 % | 0,527 | 0,569 |
-| 81 | 6 743 | 2,8 % | **0,374** | 0,439 |
-| 82 | 5 423 | 2,2 % | 0,377 | 0,443 |
-| 83 | 7 295 | 2,1 % | 0,451 | 0,523 |
-| 84 | 9 721 | 2,2 % | 0,436 | 0,459 |
-| 85 | 16 239 | 1,9 % | 0,441 | 0,485 |
-| 86 | 15 630 | 1,8 % | 0,511 | 0,515 |
-| 87 | 17 886 | 1,8 % | 0,493 | 0,517 |
-| 88 | 14 234 | 1,9 % | 0,442 | 0,472 |
-| 89 | 13 600 | 2,3 % | 0,495 | 0,531 |
-| 90 | 12 103 | 2,7 % | 0,451 | 0,520 |
-| 91 | 12 674 | 2,3 % | 0,466 | 0,523 |
+| Semana |  Casos | Tasa de incumplimiento | Gini, regresión logística | Gini, LightGBM |
+| -----: | -----: | ---------------------: | ------------------------: | -------------: |
+|     74 | 11 280 |                  2,7 % |                     0,470 |          0,509 |
+|     75 | 13 656 |                  2,1 % |                     0,436 |          0,502 |
+|     76 | 10 261 |                  2,5 % |                     0,492 |          0,534 |
+|     77 |  7 754 |                  2,5 % |                     0,412 |      **0,437** |
+|     78 |  8 755 |                  2,2 % |                     0,490 |          0,532 |
+|     79 |  5 158 |                  2,2 % |                     0,509 |          0,535 |
+|     80 |  6 246 |                  1,9 % |                     0,527 |          0,569 |
+|     81 |  6 743 |                  2,8 % |                 **0,374** |          0,439 |
+|     82 |  5 423 |                  2,2 % |                     0,377 |          0,443 |
+|     83 |  7 295 |                  2,1 % |                     0,451 |          0,523 |
+|     84 |  9 721 |                  2,2 % |                     0,436 |          0,459 |
+|     85 | 16 239 |                  1,9 % |                     0,441 |          0,485 |
+|     86 | 15 630 |                  1,8 % |                     0,511 |          0,515 |
+|     87 | 17 886 |                  1,8 % |                     0,493 |          0,517 |
+|     88 | 14 234 |                  1,9 % |                     0,442 |          0,472 |
+|     89 | 13 600 |                  2,3 % |                     0,495 |          0,531 |
+|     90 | 12 103 |                  2,7 % |                     0,451 |          0,520 |
+|     91 | 12 674 |                  2,3 % |                     0,466 |          0,523 |
 
 En LightGBM, el Gini semanal medio es 0,503 y la peor semana es la 77 (0,437). No hay tendencia descendente: el Gini Stability supera al Gini semanal medio menos su variabilidad, sin penalización por pendiente. La regresión logística cae más en sus peores semanas (81 y 82, 0,374 y 0,377).
 
 ### Calibración (OM1): no se cumple
 
-| Modelo | ECE | Predicho / observado | Criterio |
-|---|---:|---:|---|
-| Regresión logística | 0,0143 | 1,65 | ECE < 0,01 y desvío < 20 % |
-| LightGBM | 0,0136 | 1,62 | ECE < 0,01 y desvío < 20 % |
-| LightGBM, reajuste 0 a 73 | 0,0058 | 1,26 | Cumple el ECE, no el desvío |
+| Modelo                    |    ECE | Predicho / observado | Criterio                    |
+| ------------------------- | -----: | -------------------: | --------------------------- |
+| Regresión logística       | 0,0143 |                 1,65 | ECE < 0,01 y desvío < 20 %  |
+| LightGBM                  | 0,0136 |                 1,62 | ECE < 0,01 y desvío < 20 %  |
+| LightGBM, reajuste 0 a 73 | 0,0058 |                 1,26 | Cumple el ECE, no el desvío |
 
 El modelo **sobreestima el riesgo en un 62 %**. El Brier apenas mejora al de predecir la tasa base. La causa es temporal: la tasa de incumplimiento observada cae de 4,8 % (semanas 60 a 63) a 2,2 % desde la semana 66, mientras el calibrador isotónico se ajustó con todas las semanas 60 a 73 mezcladas.
 
 Bellotti y Crook [3] comparan tasas de incumplimiento estimadas y observadas en meses posteriores, un antecedente para examinar la escala del riesgo por periodo. Su modelo de supervivencia con cuentas de tarjetas no es equivalente al clasificador utilizado aquí.
 
-| Semanas | Tasa observada | Riesgo predicho, LightGBM calibrado | Predicho / observado |
-|---|---:|---:|---:|
-| 60 a 63 | 4,8 % | 4,0 % | 0,83 |
-| 64 a 65 | 2,9 % | 3,6 % | 1,25 |
-| 66 a 73 | 2,2 % | 3,4 % | 1,52 |
-| 74 a 91 (OOT) | 2,2 % | 3,5 % | 1,62 |
+| Semanas       | Tasa observada | Riesgo predicho, LightGBM calibrado | Predicho / observado |
+| ------------- | -------------: | ----------------------------------: | -------------------: |
+| 60 a 63       |          4,8 % |                               4,0 % |                 0,83 |
+| 64 a 65       |          2,9 % |                               3,6 % |                 1,25 |
+| 66 a 73       |          2,2 % |                               3,4 % |                 1,52 |
+| 74 a 91 (OOT) |          2,2 % |                               3,5 % |                 1,62 |
 
 El orden del riesgo se mantiene y la escala no. Para aprobar o rechazar con umbrales relativos (OM3) esto no es un problema. Para usar la probabilidad como valor absoluto, por ejemplo en provisiones, el modelo **no es utilizable sin recalibrar**.
 
@@ -69,10 +69,10 @@ El orden del riesgo se mantiene y la escala no. Para aprobar o rechazar con umbr
 Umbrales fijados en la validación de P3 y aplicados sin cambios al OOT. Hay 190 398 buenos pagadores en el OOT.
 
 | Recall objetivo | Recall logrado, regresión logística | FPR, regresión logística | Recall logrado, LightGBM | FPR, LightGBM | Buenos pagadores rechazados de menos |
-|---:|---:|---:|---:|---:|---:|
-| 70 % | 71,0 % | 37,1 % | 71,5 % | 34,0 % | ~5 800 |
-| 80 % | 81,0 % | 49,5 % | 80,7 % | **45,4 %** | **~7 700** |
-| 90 % | 89,6 % | 66,0 % | 90,4 % | 63,1 % | ~5 600 |
+| --------------: | ----------------------------------: | -----------------------: | -----------------------: | ------------: | -----------------------------------: |
+|            70 % |                              71,0 % |                   37,1 % |                   71,5 % |        34,0 % |                               ~5 800 |
+|            80 % |                              81,0 % |                   49,5 % |                   80,7 % |    **45,4 %** |                           **~7 700** |
+|            90 % |                              89,6 % |                   66,0 % |                   90,4 % |        63,1 % |                               ~5 600 |
 
 Con el umbral fijo, ambos modelos alcanzan en el OOT el recall pedido; la caída de la tasa base no lo afecta, porque los umbrales actúan sobre el orden. LightGBM rechaza menos buenos pagadores en los tres niveles. **OM3 se cumple** y el criterio general de ON2, menos solventes rechazados a igual detección, también.
 
@@ -80,10 +80,10 @@ Con el umbral fijo, ambos modelos alcanzan en el OOT el recall pedido; la caída
 
 Definición operativa: sin solicitud previa válida y sin registros de bureau A1 ni B1. Es un indicador de historial no observado por estas fuentes, no prueba ausencia de historial crediticio.
 
-| Segmento OOT | Casos | Incumplimientos | AUC, regresión logística | AUC, LightGBM | FPR a recall 80 % (curva del segmento), regresión logística | FPR a recall 80 % (curva del segmento), LightGBM |
-|---|---:|---:|---:|---:|---:|---:|
-| Sin historial observado | 11 223 | 234 | **0,709** | 0,707 | **51,5 %** | 53,6 % |
-| Resto | 183 435 | 4 026 | 0,735 | **0,756** | 47,8 % | **43,5 %** |
+| Segmento OOT            |   Casos | Incumplimientos | AUC, regresión logística | AUC, LightGBM | FPR a recall 80 % (curva del segmento), regresión logística | FPR a recall 80 % (curva del segmento), LightGBM |
+| ----------------------- | ------: | --------------: | -----------------------: | ------------: | ----------------------------------------------------------: | -----------------------------------------------: |
+| Sin historial observado |  11 223 |             234 |                **0,709** |         0,707 |                                                  **51,5 %** |                                           53,6 % |
+| Resto                   | 183 435 |           4 026 |                    0,735 |     **0,756** |                                                      47,8 % |                                       **43,5 %** |
 
 En el segmento que ON2 menciona explícitamente, **LightGBM no supera a la regresión logística**: toda su ventaja proviene de los clientes con historial. Con 234 incumplimientos la diferencia es pequeña frente a la incertidumbre, pero no hay evidencia de mejora. Además, el segmento se reduce de 11,6 % de los casos en desarrollo a 5,8 % en el OOT.
 
@@ -93,17 +93,17 @@ En el segmento que ON2 menciona explícitamente, **LightGBM no supera a la regre
 - Las cinco variables principales son las mismas en P3 y OOT: tipo de ingreso, edad, plazo medio de solicitudes previas, educación registrada en solicitudes previas y registros del registro fiscal C.
 - Los cambios de importancia entre periodos se concentran en `person_2`, que sube del puesto 28 al 11, coherente con la caída de su presencia.
 
-OM2 se cumple: el ranking es reproducible y los cambios entre periodos están identificados. Las importancias describen asociación, no causalidad.
+OM2 también cuenta con [explicaciones individuales y comparación con el bloque de ajuste](../results/modeling/explanations-v2/README.md), obtenidas en una reconstrucción posterior con la selección congelada. Se explicaron cinco solicitudes por periodo. Entre P3-ajuste y OOT se mantienen las mismas cinco primeras variables, mientras `person_2__n_records` sube del puesto 60 al 11. Las contribuciones explican el margen crudo en log-odds; no son efectos causales ni cambios en la probabilidad calibrada.
 
 ### Detección de cambios (OM4)
 
-| Detector | Resultado | Lectura |
-|---|---|---|
-| PSI semanal del score | Máximo 0,04, sin alertas | La distribución del score no cambia |
-| ADWIN sobre log loss semanal | Sin alertas | Con 32 puntos semanales tiene poco poder [10] |
-| PSI de variables | Idioma y educación de `person_1` con PSI de 1,6 a 2,9 desde la semana 79 | Cambio fuerte de población **sin pérdida de Gini** |
-| Fuente `tax_registry_b_1` | Ausente en las semanas 0 a 59, presente desde la 60 | Cambio de fuentes fechado; el modelo de P3 no puede usarla |
-| **Calibración semanal** (agregado en esta evaluación) | Primera alerta en la **semana 66**; 26 de 32 semanas en alerta | Detecta el cambio de tasa base que los otros detectores no ven |
+| Detector                                              | Resultado                                                                | Lectura                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| PSI semanal del score                                 | Máximo 0,04, sin alertas                                                 | La distribución del score no cambia                            |
+| ADWIN sobre log loss semanal                          | Sin alertas                                                              | Con 32 puntos semanales tiene poco poder [10]                  |
+| PSI de variables                                      | Idioma y educación de `person_1` con PSI de 1,6 a 2,9 desde la semana 79 | Cambio fuerte de población **sin pérdida de Gini**             |
+| Fuente `tax_registry_b_1`                             | Ausente en las semanas 0 a 59, presente desde la 60                      | Cambio de fuentes fechado; el modelo de P3 no puede usarla     |
+| **Calibración semanal** (agregado en esta evaluación) | Primera alerta en la **semana 66**; 26 de 32 semanas en alerta           | Detecta el cambio de tasa base que los otros detectores no ven |
 
 **Regla de la alerta de calibración:** la razón entre riesgo predicho y tasa observada sale del intervalo [0,8; 1,25] dos semanas seguidas. Se calculó sobre las predicciones ya congeladas, sin reentrenar ni elegir nada, así que no constituye una nueva selección con el OOT. Requiere etiquetas, por lo que en operación tendría el retraso del horizonte de `target`.
 
@@ -135,24 +135,24 @@ OM2 se cumple: el ranking es reproducible y los cambios entre periodos están id
 
 - **Motivo:** mayor Gini Stability OOT (criterio principal, sección 1.3) y ventaja en todas las semanas.
 - **Criterios secundarios:**
-  - Ajuste en 17 segundos.
-  - Explicaciones estables.
-  - Reproducción con un comando por etapa.
+    - Ajuste en 17 segundos.
+    - Explicaciones estables.
+    - Reproducción con un comando por etapa.
 
 Su probabilidad **no debe usarse como valor absoluto** hasta recalibrarla.
 
 ### Cumplimiento de objetivos
 
-| Objetivo | Estado | Evidencia |
-|---|---|---|
-| OM1, discriminación | Cumplido | Gini Stability 0,484 frente a 0,438; 18 de 18 semanas |
-| OM1, calibración | No cumplido | Predicho / observado 1,62; ECE 0,0136 |
-| OM2 | Cumplido | SHAP estable; cambios por periodo identificados |
-| OM3 | Cumplido | −4,1 puntos de FPR a recall 80 % |
-| OM4 | Parcial | Solo el detector de calibración, agregado después, ubica el cambio |
-| ON1 | Cumplido en orden de riesgo | Vía OM1 |
-| ON2 | Parcial | Cumple en la población total; no en el segmento sin historial |
-| ON3 | Parcial | Se detecta cuándo y por qué cambia la confiabilidad (escala, no orden), con un detector posterior |
+| Objetivo            | Estado                      | Evidencia                                                                                         |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| OM1, discriminación | Cumplido                    | Gini Stability 0,484 frente a 0,438; 18 de 18 semanas                                             |
+| OM1, calibración    | No cumplido                 | Predicho / observado 1,62; ECE 0,0136                                                             |
+| OM2                 | Cumplido                    | SHAP estable; cambios por periodo identificados                                                   |
+| OM3                 | Cumplido                    | −4,1 puntos de FPR a recall 80 %                                                                  |
+| OM4                 | Parcial                     | Solo el detector de calibración, agregado después, ubica el cambio                                |
+| ON1                 | Cumplido en orden de riesgo | Vía OM1                                                                                           |
+| ON2                 | Parcial                     | Cumple en la población total; no en el segmento sin historial                                     |
+| ON3                 | Parcial                     | Se detecta cuándo y por qué cambia la confiabilidad (escala, no orden), con un detector posterior |
 
 ### Limitaciones
 
