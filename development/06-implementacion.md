@@ -51,8 +51,8 @@ El capítulo 5 conserva las tablas de desempeño y calibración. El capítulo 7 
 - [x] Dependencias y versiones registradas en `uv.lock` y en la configuración de la corrida.
 - [x] Semilla y parámetros disponibles en los artefactos de la corrida.
 - [x] Modelo y predicciones regenerados con el módulo de inferencia.
-- [ ] Prototipo probado por al menos un integrante distinto de quien lo construyó.
+- [x] Prototipo probado por al menos un integrante distinto de quien lo construyó.
 
 ### Resultado de revisión
 
-El 1 de diciembre de 2026, la reconstrucción v2 pasó 29 controles de preparación. El SHA-256 de la matriz de entrenamiento coincidió con el registrado en `final.done` para la corrida evaluada. Dos ejecuciones de inferencia generaron archivos idénticos. Queda pendiente la reproducción por otro integrante.
+El 1 de diciembre de 2026, la reconstrucción v2 pasó 29 controles de preparación. El SHA-256 de la matriz de entrenamiento coincidió con el registrado en `final.done` para la corrida evaluada. Dos ejecuciones de inferencia generaron archivos idénticos. El 5 de diciembre de 2026, otro integrante reprodujo el proceso de principio a fin en otra máquina (Linux, Python 3.12, frente a macOS y Python 3.11 en la corrida original): pasaron las 797 pruebas, la preparación v2 se reconstruyó desde los Parquet originales con los mismos SHA-256 de las matrices de entrenamiento, OOT y prueba, y la inferencia produjo un CSV idéntico byte a byte al versionado.
