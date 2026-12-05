@@ -1,0 +1,33 @@
+{
+  "created_at_utc": "2026-12-05T21:20:09.217259+00:00",
+  "purpose": "Reconstrucci\u00f3n explicativa posterior; sin selecci\u00f3n ni cambios con OOT",
+  "reference": "results/modeling/v2-run1",
+  "config_id": "lightgbm:{\"colsample_bytree\":0.8,\"learning_rate\":0.05,\"max_bin\":255,\"min_child_samples\":100,\"n_estimators\":300,\"num_leaves\":63,\"objective\":\"binary\",\"reg_lambda\":1.0,\"subsample\":0.8,\"subsample_freq\":1}",
+  "matrix_sha256": {
+    "train": "8ed7f9a230c5c83e9f2d9a3ace46ca61c002f948bdb11b9ad08a99273924c96a",
+    "oot": "ea6bb316b9480fbd965c2c97b980c73eafe184cba3f4ec559dec756e0b4bb91f"
+  },
+  "selection_sha256": "834fe467d2f5f3faa5f8947b265bcb56c59ead38d3f8bcc76957f7b490374267",
+  "versions": {
+    "python": "3.12.0",
+    "lightgbm": "4.7.0",
+    "sklearn": "1.9.1",
+    "polars": "2.0.0"
+  },
+  "historical_versions": {
+    "python": "3.11.14",
+    "lightgbm": "4.7.0",
+    "sklearn": "1.9.1",
+    "polars": "2.0.0"
+  },
+  "excluded_columns": [],
+  "fit_weeks": [
+    0,
+    59
+  ],
+  "calibration_weeks": [
+    60,
+    73
+  ],
+  "calibration_warning": "La corrida hist\u00f3rica no cumple calibraci\u00f3n OOT; no usar como PD operativa"
+}
