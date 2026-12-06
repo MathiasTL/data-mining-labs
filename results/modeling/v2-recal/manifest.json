@@ -1,0 +1,21 @@
+{
+  "created_at_utc": "2026-12-06T21:49:59.298426+00:00",
+  "purpose": "Corrección posterior a la evaluación v2: ventana del calibrador elegida solo con desarrollo",
+  "predictions_sha256": "d477321ee191fd43b58edd8d936f604d3f751dde42e291ffe0b86ee67180d755",
+  "windows_tested": [
+    4,
+    6,
+    8
+  ],
+  "backtest_weeks": [
+    68,
+    73
+  ],
+  "selected_window": 4,
+  "fit_weeks": [
+    70,
+    73
+  ],
+  "oot_evaluations": 1,
+  "artifact": ".venv/lightgbm-v2-recal-bundle"
+}
