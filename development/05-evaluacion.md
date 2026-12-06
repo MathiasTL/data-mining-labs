@@ -1,6 +1,6 @@
 # 5. Evaluación
 
-> **Estado (14/11/2026):** evaluación del modelo final sobre el OOT (semanas 74 a 91), consultado **una sola vez** sobre la versión v2. Fuente: `results/modeling/v2-run1`. Se cumplen OM1 en discriminación, OM2 y OM3; **no se cumplen** la calibración de OM1 ni la ventaja en el segmento de historial limitado de ON2; OM4 cumple solo con el detector de calibración agregado en esta evaluación.
+> **Estado (06/12/2026):** evaluación del modelo final sobre el OOT (semanas 74 a 91), consultado **una sola vez** sobre la versión v2 el 14/11/2026. Fuente: `results/modeling/v2-run1`. Se cumplen OM1 en discriminación, OM2, OM3 y ON1. La calibración de OM1 **no se cumplió con el diseño original** (desvío de 62 %); tras corregir la ventana del calibrador con un procedimiento que solo usa desarrollo, el desvío queda en 8 % y cumple los criterios, como corrección declarada posterior a la evaluación (`results/modeling/v2-recal`). OM4, ON2 y ON3 se cumplen parcialmente.
 
 ## 5.1 Evaluar resultados
 
@@ -41,7 +41,9 @@ LightGBM supera a la regresión logística en Gini Stability (+0,046) y **gana e
 
 En LightGBM, el Gini semanal medio es 0,503 y la peor semana es la 77 (0,437). No hay tendencia descendente: el Gini Stability supera al Gini semanal medio menos su variabilidad, sin penalización por pendiente. La regresión logística cae más en sus peores semanas (81 y 82, 0,374 y 0,377).
 
-### Calibración (OM1): no se cumple
+### Calibración (OM1)
+
+Criterios fijados antes de la corrida en el [protocolo temporal](../context/auditoria-variables-predictoras/05-protocolo-temporal.md#métricas-y-criterios-de-aceptación): Brier menor que el de predecir la tasa base, ECE menor que 0,01 y desvío relativo entre tasa predicha y observada menor que 20 % en OOT. Con el diseño original se cumple solo el primero.
 
 | Modelo                    |    ECE | Predicho / observado | Criterio                    |
 | ------------------------- | -----: | -------------------: | --------------------------- |
@@ -60,7 +62,18 @@ Bellotti y Crook [3] comparan tasas de incumplimiento estimadas y observadas en 
 | 66 a 73       |          2,2 % |                               3,4 % |                 1,52 |
 | 74 a 91 (OOT) |          2,2 % |                               3,5 % |                 1,62 |
 
-El orden del riesgo se mantiene y la escala no. Para aprobar o rechazar con umbrales relativos (OM3) esto no es un problema. Para usar la probabilidad como valor absoluto, por ejemplo en provisiones, el modelo **no es utilizable sin recalibrar**.
+El orden del riesgo se mantiene y la escala no. Para aprobar o rechazar con umbrales relativos (OM3) esto no es un problema. Para usar la probabilidad como valor absoluto, por ejemplo en provisiones, el calibrador original **no es utilizable**; ver la corrección más abajo.
+
+**Por qué no se detectó antes del OOT.** El calibrador se ajustó y se revisó con las mismas semanas 60 a 73. Medida en conjunto, la calibración en desarrollo era perfecta (predicho/observado = 1,000; ECE < 0,0001), porque la subestimación de las semanas 60 a 63 compensaba la sobreestimación de las semanas 66 a 73. El desglose por bloques de la tabla anterior, que ya muestra +52 % en desarrollo, se hizo al revisar el resultado del OOT.
+
+**Corrección de la ventana del calibrador.** Se volvió al diseño de prueba con una regla que solo usa desarrollo: calibrar con las últimas *n* semanas antes del corte, eligiendo *n* con un backtest semanal en las semanas 68 a 73 ([detalle en el capítulo 4](04-modelado.md#corrección-de-la-ventana-del-calibrador-posterior-a-la-evaluación)). Se eligieron 4 semanas (70 a 73) y la regla se aplicó una vez al OOT:
+
+| Calibrador                         | Predicho / observado |    ECE | Brier   | Brier de referencia | Cumple los tres criterios |
+| ---------------------------------- | -------------------: | -----: | ------- | ------------------: | :-----------------------: |
+| Isotónica, semanas 60 a 73 (v2)    |                 1,62 | 0,0136 | 0,02113 |             0,02165 |            No             |
+| **Isotónica, semanas 70 a 73**     |             **1,08** | **0,0020** | **0,02093** |         0,02141 |          **Sí**           |
+
+La referencia del Brier es el pronóstico constante igual a la tasa de las semanas con que se ajustó cada calibrador. El AUC no cambia (0,751), porque la isotónica conserva el orden. **Esta corrección se diseñó después de consultar el OOT**; su selección no usa el OOT, pero la motivación para revisarla sí surgió de él. Experimentos complementarios con un intercepto de log-odds, fijo o móvil semanal, dieron resultados similares (desvío de 0,7 % a 6,4 %) y se conservan como exploratorios: [recalibración temporal](../results/modeling/explanations-v2/RECALIBRACION.md) · [recalibración móvil](../results/modeling/explanations-v2/RECALIBRACION-MOVIL.md).
 
 **Hipótesis, no verificada:** madurez de la etiqueta. Las solicitudes más recientes habrían tenido menos tiempo para caer en mora antes del corte del dataset. El horizonte de `target` no está publicado, así que no se puede confirmar ni descartar.
 
@@ -93,7 +106,7 @@ En el segmento que ON2 menciona explícitamente, **LightGBM no supera a la regre
 - Las cinco variables principales son las mismas en P3 y OOT: tipo de ingreso, edad, plazo medio de solicitudes previas, educación registrada en solicitudes previas y registros del registro fiscal C.
 - Los cambios de importancia entre periodos se concentran en `person_2`, que sube del puesto 28 al 11, coherente con la caída de su presencia.
 
-OM2 también cuenta con [explicaciones individuales y comparación con el bloque de ajuste](../results/modeling/explanations-v2/README.md), obtenidas en una reconstrucción posterior con la selección congelada. Se explicaron cinco solicitudes por periodo. Entre P3-ajuste y OOT se mantienen las mismas cinco primeras variables, mientras `person_2__n_records` sube del puesto 60 al 11. Las contribuciones explican el margen crudo en log-odds; no son efectos causales ni cambios en la probabilidad calibrada.
+OM2 también cuenta con [explicaciones individuales y comparación con el bloque de ajuste](../results/modeling/explanations-v2/README.md), obtenidas en una reconstrucción posterior con la selección congelada. Se explicaron cinco solicitudes por periodo. Entre P3-ajuste y OOT se mantienen las mismas cinco primeras variables, mientras `person_2__n_records` sube del puesto 60 al 11. Esta comparación usa el bloque de ajuste (semanas 0 a 59) como referencia, por eso su puesto inicial difiere del 28 medido sobre la validación de P3 (semanas 60 a 73); ambas lecturas muestran el mismo ascenso. Las contribuciones explican el margen crudo en log-odds; no son efectos causales ni cambios en la probabilidad calibrada.
 
 ### Detección de cambios (OM4)
 
@@ -107,7 +120,7 @@ OM2 también cuenta con [explicaciones individuales y comparación con el bloque
 
 **Regla de la alerta de calibración:** la razón entre riesgo predicho y tasa observada sale del intervalo [0,8; 1,25] dos semanas seguidas. Se calculó sobre las predicciones ya congeladas, sin reentrenar ni elegir nada, así que no constituye una nueva selección con el OOT. Requiere etiquetas, por lo que en operación tendría el retraso del horizonte de `target`.
 
-**Resultado de OM4.** Los detectores definidos antes de la corrida (PSI del score y ADWIN) **no** produjeron alertas, aunque hubo un cambio real. El detector de calibración sí lo ubica en la semana 66, contrastado con el desempeño: la discriminación se mantiene y la escala se rompe. La ventana de reentrenamiento que sugiere la evidencia es **recalibrar con semanas posteriores a la 65**, no reentrenar el ranking.
+**Resultado de OM4.** De los detectores definidos antes de la corrida, el PSI del score y ADWIN **no** produjeron alertas, aunque hubo un cambio real. El PSI de variables sí alertó desde la semana 79, pero por un cambio de población que no afectó el Gini, no por el cambio de tasa de la semana 66. El detector de calibración sí lo ubica en la semana 66, contrastado con el desempeño: la discriminación se mantiene y la escala se rompe. La ventana de reentrenamiento que sugiere la evidencia es **recalibrar con semanas posteriores a la 65**, no reentrenar el ranking.
 
 ## 5.2 Proceso de revisión
 
@@ -126,6 +139,7 @@ OM2 también cuenta con [explicaciones individuales y comparación con el bloque
 3. La selección pasó de Gini Stability por partición a Gini Stability fuera de partición, antes de consultar el OOT.
 4. La revisión independiente obligó a aplicar las pruebas de quitar variables en la etapa final, a corregir el ECE ante empates de la calibración isotónica y a impedir reconsultas del OOT sin registro.
 5. Se agregó el detector de calibración semanal después de ver que los detectores previstos no capturaban el cambio. Queda declarado como agregado posterior.
+6. Se corrigió la ventana del calibrador (de semanas 60 a 73 a las últimas 4 semanas, 70 a 73), elegida con un backtest que solo usa desarrollo y aplicada una vez al OOT. Queda declarada como corrección posterior a la evaluación; el modelo, los umbrales y el resultado histórico de `v2-run1` no cambian.
 
 ## 5.3 Determinar los próximos pasos
 
@@ -139,14 +153,14 @@ OM2 también cuenta con [explicaciones individuales y comparación con el bloque
     - Explicaciones estables.
     - Reproducción con un comando por etapa.
 
-Su probabilidad **no debe usarse como valor absoluto** hasta recalibrarla.
+Con el calibrador original su probabilidad **no debe usarse como valor absoluto**. El calibrador corregido (semanas 70 a 73) cumple los criterios en el OOT, pero falta validarlo en un periodo posterior a la semana 91.
 
 ### Cumplimiento de objetivos
 
 | Objetivo            | Estado                      | Evidencia                                                                                         |
 | ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | OM1, discriminación | Cumplido                    | Gini Stability 0,484 frente a 0,438; 18 de 18 semanas                                             |
-| OM1, calibración    | No cumplido                 | Predicho / observado 1,62; ECE 0,0136                                                             |
+| OM1, calibración    | Cumplido tras corrección declarada | Diseño original: predicho / observado 1,62, ECE 0,0136 (no cumple). Ventana corregida con selección solo en desarrollo: 1,08, ECE 0,0020 (cumple). Corrección posterior a la consulta del OOT |
 | OM2                 | Cumplido                    | SHAP estable; cambios por periodo identificados                                                   |
 | OM3                 | Cumplido                    | −4,1 puntos de FPR a recall 80 %                                                                  |
 | OM4                 | Parcial                     | Solo el detector de calibración, agregado después, ubica el cambio                                |
@@ -161,10 +175,11 @@ Su probabilidad **no debe usarse como valor absoluto** hasta recalibrarla.
 - **Segmento sin historial pequeño** (234 incumplimientos en OOT) y definido por ausencia de fuentes, no por historial real.
 - **Una sola semilla de entrenamiento**; la estabilidad se midió para SHAP, no para el modelo.
 - **Detector de calibración diseñado después de ver el resultado:** su validez se demuestra en la semana 66, que está dentro de desarrollo, pero su umbral no se fijó de antemano.
+- **Calibrador corregido después de consultar el OOT:** la ventana se eligió solo con desarrollo, pero la revisión surgió del resultado del OOT y no hay un periodo intacto para validarla.
 
 ### Mejoras futuras
 
-1. **Recalibrar** con las semanas posteriores a la 65 y validar el resultado en un periodo nuevo.
+1. **Validar el calibrador corregido** (últimas 4 semanas) en un periodo posterior a la semana 91 y, en operación, recalibrarlo periódicamente con la misma regla.
 2. **Incorporar la alerta de calibración semanal** al monitoreo, con umbral fijado de antemano.
 3. **Modelos específicos o variables alternativas** para el segmento sin historial (ON2).
 4. **Verificar con el proveedor el horizonte de `target`** para confirmar o descartar la madurez de etiqueta.

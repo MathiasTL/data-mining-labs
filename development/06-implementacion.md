@@ -1,6 +1,6 @@
 # 6. Implementación
 
-El prototipo académico genera un CSV con el puntaje de riesgo de LightGBM para los casos de prueba. Un `score` más alto indica mayor riesgo relativo. La evaluación fuera de tiempo mostró un error de calibración, por lo que el puntaje sirve para ordenar casos en la demostración. [Evaluación de la calibración](05-evaluacion.md#calibración-om1-no-se-cumple)
+El prototipo académico genera un CSV con el puntaje de riesgo de LightGBM para los casos de prueba. Un `score` más alto indica mayor riesgo relativo. La evaluación fuera de tiempo mostró un error de calibración, por lo que el puntaje sirve para ordenar casos en la demostración. [Evaluación de la calibración](05-evaluacion.md#calibración-om1)
 
 ## 6.1 Implementación del plan
 
@@ -30,7 +30,7 @@ Por defecto, el comando lee `data/artifacts/preparation/E5-v2/` y `data/sample_s
 
 ### Demostración interactiva
 
-La pantalla local carga el bundle ya entrenado y una matriz E5 de prueba sin etiquetas. Al seleccionar una solicitud y pulsar **Evaluar solicitud**, calcula el score crudo y las ocho contribuciones SHAP más grandes en magnitud. No reentrena ni abre el OOT. El gráfico usa log-odds, no puntos porcentuales.
+La pantalla local carga el bundle ya entrenado y una matriz E5 de prueba sin etiquetas. Al pulsar el identificador de una solicitud en la lista lateral, calcula el score crudo y las ocho contribuciones SHAP más grandes en magnitud, con un resumen de los factores que más elevaron y redujeron el puntaje. No reentrena ni abre el OOT. El gráfico usa log-odds, no puntos porcentuales.
 
 ```sh
 POLARS_MAX_THREADS=1 uv run --locked -m dm_credit.modeling.demo \
@@ -38,7 +38,7 @@ POLARS_MAX_THREADS=1 uv run --locked -m dm_credit.modeling.demo \
   --test-matrix data/artifacts/preparation/E5-v2/feature_matrix__test.parquet
 ```
 
-Abrir `http://127.0.0.1:8000`. Si la matriz está en otra ubicación, indicar su ruta con `--test-matrix`; si falta el bundle local, seguir la [reproducción del artefacto](../results/modeling/explanations-v2/README.md). La pantalla solo escucha en la interfaz local. No acepta solicitudes nuevas ni emite decisiones crediticias.
+Abrir `http://127.0.0.1:8000`. Si la matriz está en otra ubicación, indicar su ruta con `--test-matrix`; si falta el bundle local, seguir la [reproducción del artefacto](../results/modeling/explanations-v2/README.md). La pantalla solo escucha en la interfaz local. No acepta solicitudes nuevas ni emite decisiones crediticias. Como muestra el score crudo, sirve igual con el bundle original o con el de calibrador corregido (`.venv/lightgbm-v2-recal-bundle`, ver [capítulo 4](04-modelado.md#reproducción)); ambos tienen el mismo modelo.
 
 ## 6.2 Monitoreo y mantenimiento del plan
 

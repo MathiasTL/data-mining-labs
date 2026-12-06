@@ -43,6 +43,16 @@ Las referencias numeradas están en [referencias técnicas](../docs/referencias-
 
 Una corrección del protocolo se hizo **antes** de consultar el OOT. El Gini Stability calculado por partición, con 10 a 14 semanas, quedaba dominado por la penalización de pendiente (−1,8 frente a un Gini medio de 0,40 en una prueba con el 5 % de los datos). Se reemplazó por el cálculo fuera de partición.
 
+### Corrección de la ventana del calibrador (posterior a la evaluación)
+
+La evaluación mostró que la isotónica ajustada con las semanas 60 a 73 sobreestimaba el riesgo en el OOT ([capítulo 5](05-evaluacion.md#calibración-om1)). Medida sobre esas mismas semanas, la calibración era perfecta (predicho/observado = 1,00), porque las semanas 60 a 63 (0,83) y 66 a 73 (1,52) se compensaban. Se volvió al diseño de prueba con una regla nueva: **la isotónica se ajusta con las últimas semanas antes del corte**, y el número de semanas se elige solo con desarrollo.
+
+- **Selección:** para cada semana de la 68 a la 73 se calibra con las *n* semanas anteriores y se mide el desvío agrupado. Se probaron 4, 6 y 8 semanas: 1,6 %, 3,7 % y 22,3 %. Se eligió **4 semanas**, de modo que el calibrador final usa las semanas 70 a 73.
+- **Sin efecto del OOT:** la selección rechaza cualquier semana ≥ 74, y un test comprueba que la ventana elegida no cambia si se alteran las etiquetas del OOT.
+- **Modelo y umbrales sin cambios:** la isotónica es monótona y los umbrales de OM3 actúan sobre el score crudo, así que el orden del riesgo y el Gini no se modifican.
+
+La corrección se diseñó **después** de consultar el OOT y así se declara en el [proceso de revisión](05-evaluacion.md#cambios-tras-la-revisión). [Resultados](../results/modeling/v2-recal/) · [Módulo](../src/dm_credit/modeling/calibration_window.py)
+
 ## 4.3 Modelo de construcción
 
 ### Registro de experimentos
@@ -122,3 +132,11 @@ M=data/artifacts/preparation/E5-v2; O=results/modeling/<corrida>
 ```
 
 La matriz `E5-v2` se regenera con `POLARS_MAX_THREADS=1 uv run -m dm_credit.preparation.build --from-scratch`, agregando `--force` si las carpetas v2 ya existen (ver [capítulo 3](03-preparacion-datos.md)). La etapa `final` se niega a ejecutarse de nuevo sobre la misma carpeta salvo con `--force-reconsult`, que queda registrado.
+
+La corrección del calibrador parte de las predicciones congeladas que genera `export_selected` ([reproducción del bundle](../results/modeling/explanations-v2/README.md)) y escribe en un directorio nuevo:
+
+```sh
+POLARS_MAX_THREADS=1 uv run --locked -m dm_credit.modeling.calibration_window \
+  results/modeling/explanations-v2/predictions.parquet results/modeling/v2-recal \
+  --artifact .venv/lightgbm-v2-bundle --artifact-out .venv/lightgbm-v2-recal-bundle
+```

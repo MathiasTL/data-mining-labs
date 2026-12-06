@@ -32,9 +32,10 @@ Los diez casos no tienen etiquetas. El score va de 0 a 1 y ordena riesgo relativ
 ## Checklist de cierre
 
 - [ ] Conseguir los dos insumos y arrancar la demo en la máquina de presentación.
-- [ ] Cambiar «Sin dato» por «No disponible en los datos de prueba» y explicar la ausencia también en el resumen cuando aparezca entre los aportes dominantes. Mantener el `0` explícito para los conteos.
-- [ ] Verificar que el selector y el resultado correspondan al mismo `case_id` al evaluar y al volver con el navegador. Si se cambia el selector sin evaluar, evitar que se confunda el resultado anterior con la selección nueva.
-- [ ] Comprobar los diez casos contra el [CSV oficial del prototipo](../results/modeling/inference-v2/submission.csv) a la precisión de pantalla, y ensayar `57543` y `57631` en vivo.
+- [x] Cambiar «Sin dato» por «No disponible en los datos de prueba» y explicar la ausencia también en el resumen cuando aparezca entre los aportes dominantes. Mantener el `0` explícito para los conteos. *(06/12: hecho en el rediseño.)*
+- [x] Verificar que el selector y el resultado correspondan al mismo `case_id` al evaluar y al volver con el navegador. Si se cambia el selector sin evaluar, evitar que se confunda el resultado anterior con la selección nueva. *(06/12: el selector es ahora una lista de botones; cada clic evalúa y marca el caso, así que no puede quedar una selección sin evaluar.)*
+- [x] Comprobar los diez casos contra el [CSV oficial del prototipo](../results/modeling/inference-v2/submission.csv) a la precisión de pantalla. *(06/12: 10/10 coinciden con el bundle reconstruido.)*
+- [ ] Ensayar `57543` y `57631` en vivo.
 - [ ] Revisar legibilidad en proyector, navegación con teclado y mensajes cuando falta un archivo o se solicita un caso inválido.
 - [ ] Registrar quién reprodujo la demo, comando, casos mostrados, incidencias y una captura final para el informe.
 
